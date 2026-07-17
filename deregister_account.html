@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Deactivate verification</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #211e1d;
+            --surface: #403d3b;
+            --surface-strong: #2b2927;
+            --text-primary: #ffffff;
+            --text-secondary: #bdbdbd;
+            --danger: #ff741f;
+            --success: #35d170;
+            --shadow: rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        .screen {
+            width: min(100vw, 430px);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: max(28px, env(safe-area-inset-top)) 28px max(28px, env(safe-area-inset-bottom));
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 44px 1fr 44px;
+            align-items: center;
+            height: 52px;
+        }
+
+        .back-button {
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 22px;
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+
+        .back-button::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border-left: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+            margin-left: 6px;
+        }
+
+        .title {
+            margin: 0;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 650;
+            line-height: 1.2;
+        }
+
+        .panel {
+            margin-top: 34px;
+        }
+
+        .warning {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 750;
+            line-height: 1.36;
+            letter-spacing: 0;
+        }
+
+        .prompt {
+            margin: 28px 0 0;
+            color: var(--text-secondary);
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        .account {
+            margin: 22px 0 0;
+            padding: 13px 14px;
+            border-radius: 8px;
+            background: var(--surface-strong);
+            color: var(--text-secondary);
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .primary-button,
+        .secondary-button {
+            width: 100%;
+            min-height: 46px;
+            border: 0;
+            border-radius: 6px;
+            margin-top: 62px;
+            padding: 0 18px;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 650;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-button {
+            background: var(--surface);
+            color: var(--text-secondary);
+        }
+
+        .primary-button.danger {
+            background: var(--danger);
+            color: var(--text-primary);
+        }
+
+        .secondary-button {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-top: 14px;
+        }
+
+        .primary-button:disabled,
+        .secondary-button:disabled {
+            cursor: default;
+            opacity: 0.65;
+        }
+
+        .google-mark {
+            width: 22px;
+            height: 22px;
+            flex: 0 0 auto;
+        }
+
+        .status {
+            margin: 20px 0 0;
+            color: var(--text-secondary);
+            min-height: 22px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .status.error {
+            color: #ffb4ab;
+        }
+
+        .status.success {
+            color: var(--success);
+        }
+
+        .success-view {
+            min-height: calc(100vh - 108px);
+            display: grid;
+            align-content: center;
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(53, 209, 112, 0.16);
+            color: var(--success);
+            display: grid;
+            place-items: center;
+            margin: 0 auto 22px;
+            font-size: 38px;
+            font-weight: 750;
+        }
+
+        .success-title {
+            margin: 0;
+            font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .success-copy {
+            margin: 16px auto 0;
+            color: var(--text-secondary);
+            max-width: 320px;
+            line-height: 1.55;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, 0.58);
+        }
+
+        .modal-backdrop.visible {
+            display: flex;
+        }
+
+        .modal {
+            width: min(100%, 360px);
+            border-radius: 12px;
+            background: #f8f8f8;
+            color: #1c1b1f;
+            box-shadow: 0 24px 60px var(--shadow);
+            padding: 22px 20px 18px;
+        }
+
+        .modal-title {
+            margin: 0;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .modal-copy {
+            margin: 14px 0 0;
+            color: #5f5f5f;
+            text-align: center;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 22px;
+        }
+
+        .modal-actions button {
+            height: 42px;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .cancel {
+            background: #e9e9e9;
+            color: #1c1b1f;
+        }
+
+        .confirm {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <main class="screen">
+        <section id="authView">
+            <div class="toolbar">
+                <button class="back-button" type="button" aria-label="Back" id="backButton"></button>
+                <h1 class="title">Deactivate verification</h1>
+                <span aria-hidden="true"></span>
+            </div>
+
+            <div class="panel">
+                <p class="warning">Sign in with your Google account before deactivation.</p>
+                <p class="prompt">Use the same Google email account that you used in HoopMaster. After authorization, the account email will be saved for this deactivation request.</p>
+
+                <button class="primary-button" type="button" id="googleSignInButton">
+                    <svg class="google-mark" viewBox="0 0 40 40" aria-hidden="true">
+                        <path fill="#4285F4" d="M29.6 20.2c0-.7-.1-1.4-.2-2H20v3.9h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.4z"/>
+                        <path fill="#34A853" d="M20 30c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1h-3.3v2.6C12.7 27.8 16.1 30 20 30z"/>
+                        <path fill="#FBBC04" d="M14.4 21.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9v-2.6h-3.3c-.7 1.4-1.1 2.9-1.1 4.5s.4 3.1 1.1 4.5l3.3-2.6z"/>
+                        <path fill="#E94235" d="M20 14c1.5 0 2.8.5 3.8 1.5l2.9-2.9C25 11 22.7 10 20 10c-3.9 0-7.3 2.2-8.9 5.5l3.3 2.6c.8-2.4 3-4.1 5.6-4.1z"/>
+                    </svg>
+                    Continue with Google
+                </button>
+                <p class="status" id="authStatus"></p>
+            </div>
+        </section>
+
+        <section id="deregisterView" class="hidden">
+            <div class="toolbar">
+                <button class="back-button" type="button" aria-label="Back" id="signOutButton"></button>
+                <h1 class="title">Deactivate verification</h1>
+                <span aria-hidden="true"></span>
+            </div>
+
+            <div class="panel">
+                <p class="warning">After deactivate, the<br>account cannot be<br>retrieved. Please<br>exercise caution when<br>proceeding</p>
+                <p class="account">Google account: <strong id="accountEmail"></strong></p>
+
+                <button class="primary-button danger" type="button" id="openConfirmButton">Deactivate account</button>
+                <button class="secondary-button" type="button" id="changeAccountButton">Use another Google account</button>
+                <p class="status" id="deregisterStatus"></p>
+            </div>
+        </section>
+
+        <section id="successView" class="hidden">
+            <div class="success-view">
+                <div class="success-icon" aria-hidden="true">&#10003;</div>
+                <h1 class="success-title">Account deactivated</h1>
+                <p class="success-copy">Your Firebase account data has been marked as deleted. Google sign-in cache for this page has been cleared.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="confirmDialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal">
+            <h2 class="modal-title" id="confirmTitle">Confirm deactivation</h2>
+            <p class="modal-copy">This will delete your Firebase account data for HoopMaster. This action cannot be recovered.</p>
+            <div class="modal-actions">
+                <button class="cancel" type="button" id="cancelConfirmButton">Cancel</button>
+                <button class="confirm" type="button" id="confirmDeregisterButton">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCVQ29S5rJTU73Ph9qS164EZdCw2OpeyqQ",
+            authDomain: "hoopmaster-fbf8c.firebaseapp.com",
+            projectId: "hoopmaster-fbf8c",
+            storageBucket: "hoopmaster-fbf8c.firebasestorage.app",
+            messagingSenderId: "529954685943"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.addScope("email");
+        provider.setCustomParameters({ prompt: "select_account" });
+
+        const state = {
+            user: null,
+            email: "",
+            accessToken: ""
+        };
+
+        const authView = document.getElementById("authView");
+        const deregisterView = document.getElementById("deregisterView");
+        const successView = document.getElementById("successView");
+        const authStatus = document.getElementById("authStatus");
+        const deregisterStatus = document.getElementById("deregisterStatus");
+        const accountEmail = document.getElementById("accountEmail");
+        const confirmDialog = document.getElementById("confirmDialog");
+        const signInButton = document.getElementById("googleSignInButton");
+        const openConfirmButton = document.getElementById("openConfirmButton");
+        const confirmDeregisterButton = document.getElementById("confirmDeregisterButton");
+        const cancelConfirmButton = document.getElementById("cancelConfirmButton");
+        const changeAccountButton = document.getElementById("changeAccountButton");
+        const backButton = document.getElementById("backButton");
+        const signOutButton = document.getElementById("signOutButton");
+
+        auth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
+            .catch((error) => {
+                setStatus(authStatus, error.message, true);
+            });
+
+        signInButton.addEventListener("click", signInWithGoogle);
+        openConfirmButton.addEventListener("click", openConfirmDialog);
+        cancelConfirmButton.addEventListener("click", closeConfirmDialog);
+        confirmDeregisterButton.addEventListener("click", deregisterAccount);
+        changeAccountButton.addEventListener("click", resetGoogleSession);
+        backButton.addEventListener("click", goBack);
+        signOutButton.addEventListener("click", resetGoogleSession);
+        confirmDialog.addEventListener("click", (event) => {
+            if (event.target === confirmDialog) {
+                closeConfirmDialog();
+            }
+        });
+
+        auth.getRedirectResult()
+            .then((result) => {
+                if (result && result.user) {
+                    saveAuthorizedAccount(result.user, getAccessToken(result));
+                }
+            })
+            .catch((error) => {
+                setStatus(authStatus, error.message, true);
+            });
+
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                showAuthView();
+                return;
+            }
+            if (!state.user) {
+                saveAuthorizedAccount(user, "");
+            }
+        });
+
+        function signInWithGoogle() {
+            setButtonLoading(signInButton, true, "Authorizing...");
+            setStatus(authStatus, "");
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    saveAuthorizedAccount(result.user, getAccessToken(result));
+                })
+                .catch((error) => {
+                    if (error.code === "auth/popup-blocked" || error.code === "auth/cancelled-popup-request") {
+                        auth.signInWithRedirect(provider);
+                        return;
+                    }
+                    setStatus(authStatus, error.message || "Google authorization failed.", true);
+                })
+                .finally(() => {
+                    setButtonLoading(signInButton, false, "Continue with Google");
+                });
+        }
+
+        function saveAuthorizedAccount(user, accessToken) {
+            state.user = user;
+            state.email = user.email || "";
+            state.accessToken = accessToken || state.accessToken || "";
+            sessionStorage.setItem("hoopmaster_deregister_google_email", state.email);
+            accountEmail.textContent = state.email || user.uid;
+            setStatus(deregisterStatus, "");
+            showDeregisterView();
+        }
+
+        function openConfirmDialog() {
+            if (!state.user) {
+                showAuthView();
+                return;
+            }
+            confirmDialog.classList.add("visible");
+        }
+
+        function closeConfirmDialog() {
+            confirmDialog.classList.remove("visible");
+        }
+
+        async function deregisterAccount() {
+            if (!state.user) {
+                closeConfirmDialog();
+                showAuthView();
+                return;
+            }
+
+            closeConfirmDialog();
+            setButtonLoading(openConfirmButton, true, "Deleting...");
+            changeAccountButton.disabled = true;
+            setStatus(deregisterStatus, "Deleting Firebase account data...");
+
+            try {
+                await state.user.reload();
+                const currentUser = auth.currentUser;
+                if (!currentUser) {
+                    throw new Error("Google authorization has expired. Please sign in again.");
+                }
+
+                await markFirebaseUserDeleted(currentUser);
+                await clearGoogleSignInCache();
+                showSuccessView();
+            } catch (error) {
+                setStatus(deregisterStatus, "Deactivate failed. Please try again.", true);
+            } finally {
+                setButtonLoading(openConfirmButton, false, "Deactivate account");
+                changeAccountButton.disabled = false;
+            }
+        }
+
+        function markFirebaseUserDeleted(user) {
+            const nowMillis = Date.now();
+            const updates = {
+                deleted: true,
+                deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                deletedAtMillis: nowMillis,
+                deletedUid: user.uid,
+                deregisterEmail: state.email || user.email || "",
+                deregisterSource: "web_asset",
+                email: `deleted-${user.uid}`,
+                mobilePhoneNumber: `${user.uid}-${nowMillis}-deregisterAccount`,
+                username: "Deleted User",
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            return db.collection("users").doc(user.uid).set(updates, { merge: true });
+        }
+
+        async function clearGoogleSignInCache() {
+            const token = state.accessToken;
+            await auth.signOut();
+            if (token) {
+                await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, {
+                    method: "POST",
+                    mode: "no-cors"
+                }).catch(() => {});
+            }
+            sessionStorage.removeItem("hoopmaster_deregister_google_email");
+            sessionStorage.clear();
+            clearFirebaseStorage(localStorage);
+            clearFirebaseStorage(sessionStorage);
+            state.user = null;
+            state.email = "";
+            state.accessToken = "";
+        }
+
+        function clearFirebaseStorage(storage) {
+            try {
+                Object.keys(storage)
+                    .filter((key) => key.startsWith("firebase:") || key.includes("firebaseLocalStorageDb"))
+                    .forEach((key) => storage.removeItem(key));
+            } catch (error) {
+                // Storage can be unavailable in private browsing; signOut above is the primary cleanup.
+            }
+        }
+
+        function resetGoogleSession() {
+            setStatus(authStatus, "");
+            setStatus(deregisterStatus, "");
+            clearGoogleSignInCache().finally(showAuthView);
+        }
+
+        function getAccessToken(result) {
+            const credential = result ? firebase.auth.GoogleAuthProvider.credentialFromResult(result) : null;
+            return credential ? credential.accessToken : "";
+        }
+
+        function showAuthView() {
+            authView.classList.remove("hidden");
+            deregisterView.classList.add("hidden");
+            successView.classList.add("hidden");
+        }
+
+        function showDeregisterView() {
+            authView.classList.add("hidden");
+            deregisterView.classList.remove("hidden");
+            successView.classList.add("hidden");
+        }
+
+        function showSuccessView() {
+            authView.classList.add("hidden");
+            deregisterView.classList.add("hidden");
+            successView.classList.remove("hidden");
+        }
+
+        function setStatus(target, message, isError) {
+            target.textContent = message || "";
+            target.classList.toggle("error", Boolean(isError));
+            target.classList.toggle("success", Boolean(message && !isError));
+        }
+
+        function setButtonLoading(button, isLoading, text) {
+            button.disabled = isLoading;
+            if (button.id === "googleSignInButton" && !isLoading) {
+                button.innerHTML = `${googleIconMarkup()} ${text}`;
+                return;
+            }
+            if (button.id === "googleSignInButton") {
+                button.textContent = text;
+                return;
+            }
+            button.textContent = text;
+        }
+
+        function googleIconMarkup() {
+            return `<svg class="google-mark" viewBox="0 0 40 40" aria-hidden="true">
+                <path fill="#4285F4" d="M29.6 20.2c0-.7-.1-1.4-.2-2H20v3.9h5.4c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.4z"/>
+                <path fill="#34A853" d="M20 30c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1h-3.3v2.6C12.7 27.8 16.1 30 20 30z"/>
+                <path fill="#FBBC04" d="M14.4 21.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9v-2.6h-3.3c-.7 1.4-1.1 2.9-1.1 4.5s.4 3.1 1.1 4.5l3.3-2.6z"/>
+                <path fill="#E94235" d="M20 14c1.5 0 2.8.5 3.8 1.5l2.9-2.9C25 11 22.7 10 20 10c-3.9 0-7.3 2.2-8.9 5.5l3.3 2.6c.8-2.4 3-4.1 5.6-4.1z"/>
+            </svg>`;
+        }
+
+        function goBack() {
+            if (history.length > 1) {
+                history.back();
+            }
+        }
+    </script>
+</body>
+</html>
